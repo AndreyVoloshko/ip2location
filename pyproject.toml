@@ -1,0 +1,52 @@
+[project]
+name = "ip2location-service"
+version = "0.1.0"
+description = "IP2Location lookup service"
+readme = "README.md"
+requires-python = ">=3.12,<4.0"
+license = { text = "MIT" }
+authors = [{ name = "Andrii Voloshko" }]
+keywords = ["ip2location", "fastapi", "aws-lambda", "clean-architecture", "geolocation"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Web Environment",
+    "Framework :: FastAPI",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Internet",
+    "Topic :: Software Development :: Libraries :: Application Frameworks",
+]
+dependencies = [
+    "fastapi>=0.135.2,<0.136.0",
+    "uvicorn[standard]>=0.42.0,<0.43.0",
+    "ip2location>=8.11.0,<9.0.0",
+    "mangum>=0.21.0,<0.22.0",
+    "pydantic>=2.12.5,<3.0.0",
+    "pydantic-settings>=2.13.1,<3.0.0",
+]
+
+[tool.poetry]
+package-mode = false
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^9.0.2"
+httpx = "^0.28.1"
+ruff = "^0.15.8"
+
+[tool.pytest.ini_options]
+pythonpath = ["app/src"]
+testpaths = ["app/tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[build-system]
+requires = ["poetry-core>=1.9.0,<2.0.0"]
+build-backend = "poetry.core.masonry.api"

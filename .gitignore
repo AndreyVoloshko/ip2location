@@ -1,0 +1,29 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.pyc
+*.pyo
+*.pyd
+.DS_Store
+
+# Environment and secrets
+.env
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Coverage
+.coverage
+coverage.xml
+
+# Local DB binaries
+app/db/*.BIN
+app/db/*.bin
+!app/db/.gitkeep
+
+# SAM artifacts
+.aws-sam/

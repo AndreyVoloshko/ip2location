@@ -1,0 +1,35 @@
+version = 0.1
+
+[default]
+[default.build]
+[default.build.parameters]
+template_file = "infrastructure/aws/template.yaml"
+cached = true
+parallel = true
+
+[default.deploy]
+[default.deploy.parameters]
+template_file = "infrastructure/aws/template.yaml"
+stack_name = "ip2location-dev"
+resolve_s3 = true
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = true
+region = "us-east-1"
+parameter_overrides = [
+  "EnvironmentName=dev",
+  "FunctionNamePrefix=ip2location",
+  "PythonRuntime=python3.12",
+  "DebugMode=true",
+  "AppTitle=IP2Location Service",
+  "AppVersion=1.0.0",
+  "DbFilePath=/opt/IPV6-COUNTRY-REGION-CITY.BIN",
+  "CsvDelimiter=;",
+  "LogLevel=INFO",
+  "LambdaTimeoutSeconds=5",
+  "LambdaMemoryMb=128",
+  "LambdaReservedConcurrency=256",
+  "LambdaLogRetentionDays=30",
+  "EnableIamAuth=true",
+  "ApiThrottleBurstLimit=100",
+  "ApiThrottleRateLimit=50"
+]

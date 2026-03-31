@@ -1,0 +1,16 @@
+.git
+.github
+.gitlab
+.venv
+__pycache__
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.aws-sam
+.env
+app/tests
+docs
+infrastructure
+app/db
+*.pyc
+*.pyo

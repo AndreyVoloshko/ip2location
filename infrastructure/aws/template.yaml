@@ -1,0 +1,145 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: IP2Location Lambda API (Python, SAM)
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    AllowedValues:
+      - dev
+      - prod
+  FunctionNamePrefix:
+    Type: String
+  PythonRuntime:
+    Type: String
+  DebugMode:
+    Type: String
+    AllowedValues:
+      - "true"
+      - "false"
+  AppTitle:
+    Type: String
+  AppVersion:
+    Type: String
+  DbFilePath:
+    Type: String
+    Description: Runtime path to IP2Location BIN file (for example /opt/<file>.BIN)
+  CsvDelimiter:
+    Type: String
+  LogLevel:
+    Type: String
+  LambdaTimeoutSeconds:
+    Type: Number
+  LambdaMemoryMb:
+    Type: Number
+  LambdaReservedConcurrency:
+    Type: Number
+  LambdaLogRetentionDays:
+    Type: Number
+    Description: CloudWatch log retention in days
+  EnableIamAuth:
+    Type: String
+    Description: Require AWS_IAM auth for HTTP API when true
+    AllowedValues:
+      - "true"
+      - "false"
+  ApiThrottleBurstLimit:
+    Type: Number
+    Description: API Gateway stage burst limit
+  ApiThrottleRateLimit:
+    Type: Number
+    Description: API Gateway stage steady-state rate limit
+
+Conditions:
+  UseIamAuth: !Equals [!Ref EnableIamAuth, "true"]
+
+Globals:
+  Function:
+    Runtime: !Ref PythonRuntime
+    Architectures:
+      - x86_64
+    Timeout: !Ref LambdaTimeoutSeconds
+    MemorySize: !Ref LambdaMemoryMb
+    Tracing: Active
+    Environment:
+      Variables:
+        APP_TITLE: !Ref AppTitle
+        APP_VERSION: !Ref AppVersion
+        DEBUG: !Ref DebugMode
+        DB_FILE: !Ref DbFilePath
+        CSV_DELIMITER: !Ref CsvDelimiter
+        LOG_LEVEL: !Ref LogLevel
+
+Resources:
+  Ip2LocationHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: !Ref EnvironmentName
+      Auth:
+        DefaultAuthorizer: !If [UseIamAuth, AWS_IAM, NONE]
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: !Ref ApiThrottleBurstLimit
+        ThrottlingRateLimit: !Ref ApiThrottleRateLimit
+
+  Ip2LocationFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub ${FunctionNamePrefix}-${EnvironmentName}
+      CodeUri: ../../app/src
+      Handler: ip2location_service.interfaces.lambda_handler.handler
+      ReservedConcurrentExecutions: !Ref LambdaReservedConcurrency
+      Policies:
+        - AWSLambdaBasicExecutionRole
+      Events:
+        RootLookup:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Ip2LocationHttpApi
+            Path: /
+            Method: GET
+
+  Ip2LocationFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${FunctionNamePrefix}-${EnvironmentName}
+      RetentionInDays: !Ref LambdaLogRetentionDays
+
+  Ip2LocationFunctionErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: !Sub Lambda errors for ${FunctionNamePrefix}-${EnvironmentName}
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      Dimensions:
+        - Name: FunctionName
+          Value: !Sub ${FunctionNamePrefix}-${EnvironmentName}
+
+  Ip2LocationFunctionDurationAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: !Sub Lambda duration p95 elevated for ${FunctionNamePrefix}-${EnvironmentName}
+      Namespace: AWS/Lambda
+      MetricName: Duration
+      ExtendedStatistic: p95
+      Period: 300
+      EvaluationPeriods: 3
+      Threshold: 3000
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      Dimensions:
+        - Name: FunctionName
+          Value: !Sub ${FunctionNamePrefix}-${EnvironmentName}
+
+Outputs:
+  ApiUrl:
+    Description: HTTP API invoke URL
+    Value: !Sub "https://${Ip2LocationHttpApi}.execute-api.${AWS::Region}.amazonaws.com/${EnvironmentName}/"
+  FunctionName:
+    Description: Lambda function name
+    Value: !Sub ${FunctionNamePrefix}-${EnvironmentName}

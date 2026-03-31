@@ -1,0 +1,46 @@
+name: Bug report
+description: Report incorrect behavior or regressions
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug.
+  - type: textarea
+    id: current-behavior
+    attributes:
+      label: Current behavior
+      description: What happened?
+      placeholder: Describe the observed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include request params, environment, and exact steps
+      placeholder: |
+        1. Start service with ...
+        2. Call endpoint ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: input
+    id: python-version
+    attributes:
+      label: Python version
+      placeholder: "3.12.x"
+  - type: input
+    id: runtime
+    attributes:
+      label: Runtime
+      description: Local Docker, Lambda, etc.
+      placeholder: "Docker compose / AWS Lambda"

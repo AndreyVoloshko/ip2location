@@ -1,0 +1,48 @@
+stages:
+  - validate
+  - test
+  - security
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  POETRY_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pypoetry"
+  PYTHON_IMAGE: "python:3.12"
+  SAM_BUILD_IMAGE: "public.ecr.aws/sam/build-python3.12:latest"
+  SAM_TEMPLATE_PATH: "infrastructure/aws/template.yaml"
+
+cache:
+  paths:
+    - .cache/pip
+    - .cache/pypoetry
+
+lint-and-test:
+  stage: test
+  image: $PYTHON_IMAGE
+  script:
+    - python -m pip install --upgrade pip
+    - pip install poetry
+    - poetry install --no-interaction --no-ansi
+    - poetry run ruff check .
+    - poetry run pytest
+
+sam-validate:
+  stage: validate
+  image: $SAM_BUILD_IMAGE
+  script:
+    - sam validate -t $SAM_TEMPLATE_PATH
+
+dependency-scan:
+  stage: security
+  image: $PYTHON_IMAGE
+  script:
+    - python -m pip install --upgrade pip
+    - pip install poetry
+    - poetry install --no-interaction --no-ansi
+    - poetry run pip install pip-audit
+    - poetry run pip-audit
+
+secret-scan:
+  stage: security
+  image: zricethezav/gitleaks:latest
+  script:
+    - gitleaks detect --source . --verbose

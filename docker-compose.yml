@@ -1,0 +1,24 @@
+services:
+  ip2location-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - PYTHON_IMAGE=${PYTHON_IMAGE:?PYTHON_IMAGE is required}
+        - POETRY_VERSION=${POETRY_VERSION:?POETRY_VERSION is required}
+    env_file:
+      - .env
+    ports:
+      - "${APP_PORT:?APP_PORT is required}:${APP_PORT:?APP_PORT is required}"
+    environment:
+      - APP_HOST=${APP_HOST:?APP_HOST is required}
+      - APP_PORT=${APP_PORT:?APP_PORT is required}
+      - APP_MODULE=${APP_MODULE:?APP_MODULE is required}
+      - APP_TITLE=${APP_TITLE:?APP_TITLE is required}
+      - APP_VERSION=${APP_VERSION:?APP_VERSION is required}
+      - DEBUG=${DEBUG:?DEBUG is required}
+      - DB_FILE=${DB_FILE:?DB_FILE is required}
+      - CSV_DELIMITER=${CSV_DELIMITER:?CSV_DELIMITER is required}
+      - LOG_LEVEL=${LOG_LEVEL:?LOG_LEVEL is required}
+    volumes:
+      - ./app/db:/app/db:ro
