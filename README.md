@@ -1,6 +1,6 @@
-# IP2Location Service (Python)
+# IP2Location Service
 
-IP geolocation lookup API built with FastAPI and clean architecture, with local Docker runtime and AWS Lambda deployment via SAM.
+IP geolocation lookup API ([IP2Location](https://www.ip2location.com/)) built with FastAPI and clean architecture, with local Docker runtime and AWS Lambda deployment via SAM.
 
 ## Why this project
 
