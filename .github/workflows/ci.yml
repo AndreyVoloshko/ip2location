@@ -71,7 +71,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Setup SAM CLI
-        uses: aws-actions/setup-sam@v2
+        uses: aws-actions/setup-sam@v3
 
       - name: Validate SAM template
         run: sam validate -t ${{ env.SAM_TEMPLATE_PATH }}
