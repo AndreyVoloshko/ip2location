@@ -34,7 +34,7 @@ package-mode = false
 [tool.poetry.group.dev.dependencies]
 pytest = "^9.0.2"
 httpx = "^0.28.1"
-ruff = "^0.15.8"
+ruff = "^0.15.18"
 
 [tool.pytest.ini_options]
 pythonpath = ["app/src"]
